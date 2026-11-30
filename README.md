@@ -50,6 +50,31 @@ readiness from another terminal with:
 /opt/nodus-dc/current/bin/nodus-dc --state-dir /var/lib/nodus-dc doctor
 ```
 
+## Quick local workflows (Open Source Core)
+
+Once installed (or via `sh scripts/install-oss.sh`), run your own local training,
+inference, or hardware MIG splits with zero JSON boilerplate:
+
+```sh
+# Check local GPUs, Docker, MIG readiness, and optional Nodus Pro extension
+nodus-dc quickstart
+
+# Split a MIG-capable GPU into hardware partitions
+nodus-dc --allocation-authority standalone mig split --gpu 0 --profiles 3g.20gb,3g.20gb
+
+# Run local PyTorch training with persistent checkpoints
+nodus-dc --allocation-authority standalone train \
+  --gpu 0 --image YOUR_IMAGE@sha256:DIGEST \
+  --code ./code --script train.py --outputs /srv/checkpoints/job-1
+
+# Serve a local model with vLLM or SGLang
+nodus-dc --allocation-authority standalone serve-model \
+  --gpu 0 --engine vllm --model-dir /srv/models/model --port 18000
+
+# Optional: connect to Nodus and install the proprietary Nodus Pro virtualization runtime
+nodus-dc connect --token nodus_et_... --share-idle
+```
+
 ## Choose your next step
 
 | I want to… | Start here |

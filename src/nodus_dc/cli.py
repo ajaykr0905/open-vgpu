@@ -34,6 +34,41 @@ def parser():
     doctor = sub.add_parser("doctor", help="read live daemon health and capacity without changing state")
     doctor.add_argument("--port", type=int, default=7441)
     doctor.add_argument("--local-token-file", help="daemon's local read token; defaults to STATE_DIR/local.token")
+
+    sub.add_parser("quickstart", help="inspect local GPUs, OSS status, and optional Nodus Pro extension")
+
+    mig_p = sub.add_parser("mig", help="one-command hardware MIG partitioning")
+    mig_sub = mig_p.add_subparsers(dest="mig_action", required=True)
+    mig_sp = mig_sub.add_parser("split", help="split a MIG-capable GPU into hardware partitions")
+    mig_sp.add_argument("--gpu", default="0", help="GPU index or GPU-... UUID")
+    mig_sp.add_argument("--profiles", required=True, help="comma-separated MIG profiles, e.g. 3g.20gb,3g.20gb")
+    mig_rs = mig_sub.add_parser("reset", help="disable MIG and restore whole-GPU mode")
+    mig_rs.add_argument("--gpu", default="0", help="GPU index or GPU-... UUID")
+
+    train_p = sub.add_parser("train", help="one-command local PyTorch training on a whole GPU or MIG partition")
+    train_p.add_argument("--gpu", default="0", help="GPU index, GPU-... UUID, or MIG-... UUID")
+    train_p.add_argument("--image", required=True, help="preloaded digest-pinned training image")
+    train_p.add_argument("--code", required=True, help="host directory containing the training script")
+    train_p.add_argument("--script", required=True, help="relative script path inside --code")
+    train_p.add_argument("--outputs", required=True, help="host directory for persistent /outputs checkpoints")
+    train_p.add_argument("--data", default=None, help="optional read-only /data directory")
+    train_p.add_argument("--ttl", type=int, default=3600, help="lease TTL in seconds")
+    train_p.add_argument("train_args", nargs=argparse.REMAINDER, help="optional script arguments after --")
+
+    serve_p = sub.add_parser("serve-model", help="one-command local vLLM or SGLang inference server")
+    serve_p.add_argument("--gpu", default="0", help="GPU index, GPU-... UUID, or MIG-... UUID")
+    serve_p.add_argument("--engine", choices=["vllm", "sglang"], default="vllm")
+    serve_p.add_argument("--model-dir", required=True, help="local model snapshot directory containing config.json")
+    serve_p.add_argument("--port", type=int, default=18000, help="host loopback port")
+    serve_p.add_argument("--memory-fraction", type=float, default=0.45)
+    serve_p.add_argument("--served-model", default="local-model")
+    serve_p.add_argument("--max-model-len", type=int, default=2048)
+    serve_p.add_argument("--ttl", type=int, default=3600)
+
+    conn_p = sub.add_parser("connect", help="connect this host to Nodus and install the proprietary Nodus Pro runtime")
+    conn_p.add_argument("--token", required=True, help="BYOC enrollment token (nodus_et_...) from console.nodus-compute.ai")
+    conn_p.add_argument("--platform-url", default="https://api.nodus-compute.ai")
+    conn_p.add_argument("--share-idle", action="store_true", help="enable encrypted idle-capacity monetization")
     connection = sub.add_parser("connection")
     actions = connection.add_subparsers(dest="connection_action", required=True)
     for action in ("review", "connect", "sync", "disconnect"):
@@ -124,6 +159,15 @@ def main(argv=None):
             result = inspect_daemon(port=args.port, token_path=args.local_token_file or state / "local.token")
             print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
             return 0 if result["ok"] else 1
+        if args.command == "quickstart":
+            from .simple import quickstart
+            print(json.dumps(quickstart(state), indent=2, sort_keys=True, allow_nan=False))
+            return 0
+        if args.command == "connect":
+            from .extension import prepare_connect
+            res = prepare_connect(state, enrollment_token=args.token, platform_url=args.platform_url, share_idle=args.share_idle)
+            print(json.dumps(res, indent=2, sort_keys=True, allow_nan=False))
+            return 0
         bridge_token = token_file(args.bridge_token_file) if getattr(args, "bridge_token_file", None) else None
         if args.command == "serve" and (bridge_token or args.allocation_authority == "standalone") and os.geteuid() != 0:
             raise Error("bridge_owner_required", "production allocation/bridge listeners must run as root", 403)
@@ -134,6 +178,40 @@ def main(argv=None):
         request_key = getattr(args, "request_key", None) or str(uuid.uuid4())
         if args.command in {"inventory", "status", "reconcile"}:
             result = getattr(service, args.command.replace("-", "_"))()
+        elif args.command == "mig":
+            from .simple import mig_reset, mig_split
+            if args.mig_action == "split":
+                profiles = [p.strip() for p in args.profiles.split(",") if p.strip()]
+                result = mig_split(service, gpu_selector=args.gpu, profiles=profiles)
+            else:
+                result = mig_reset(service, gpu_selector=args.gpu)
+        elif args.command == "train":
+            from .simple import run_local_train
+            targs = tuple(args.train_args[1:] if args.train_args[:1] == ["--"] else args.train_args)
+            result = run_local_train(
+                service,
+                gpu_selector=args.gpu,
+                image=args.image,
+                code_directory=args.code,
+                script=args.script,
+                output_directory=args.outputs,
+                data_directory=args.data,
+                arguments=targs,
+                ttl_seconds=args.ttl,
+            )
+        elif args.command == "serve-model":
+            from .simple import run_local_serve
+            result = run_local_serve(
+                service,
+                gpu_selector=args.gpu,
+                engine=args.engine,
+                model_directory=args.model_dir,
+                host_port=args.port,
+                memory_fraction=args.memory_fraction,
+                served_model=args.served_model,
+                max_model_length=args.max_model_len,
+                ttl_seconds=args.ttl,
+            )
         elif args.command == "reserve":
             host_resources = None
             if any(v is not None for v in (args.cpu_millis,args.memory_bytes,args.scratch_bytes)):

@@ -298,6 +298,9 @@ class Handler(BaseHTTPRequestHandler):
                 return service.status()
             if path == "/v1/inventory":
                 return service.inventory()
+            if path == "/v1/extension":
+                from .extension import probe_extension
+                return probe_extension()
             if path.startswith("/v1/leases/") and len(path.split("/")) == 4:
                 return service.get(path.split("/")[-1])
             parts = path.split("/")
