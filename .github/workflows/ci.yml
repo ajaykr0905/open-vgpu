@@ -1,0 +1,54 @@
+name: CI (Graph-Affected Tests)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: nodus-gpu-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.impact.outputs.mode }}
+      tests: ${{ steps.impact.outputs.tests }}
+      run_tests: ${{ steps.impact.outputs.run_tests }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: impact
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "tests=discover" >> "$GITHUB_OUTPUT"
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+          else
+            python3 tools/affected_tests.py --base "origin/${{ github.base_ref }}" --github-output "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: scope
+    if: needs.scope.outputs.run_tests == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run selected tests (${{ needs.scope.outputs.mode }})
+        run: |
+          if [ "${{ needs.scope.outputs.tests }}" = "discover" ]; then
+            PYTHONPATH=src python3 -m unittest discover -s tests -v
+          else
+            PYTHONPATH=src python3 -m unittest ${{ needs.scope.outputs.tests }} -v
+          fi
+      - name: Verify wheel build
+        if: needs.scope.outputs.mode == 'full'
+        run: |
+          mkdir -p dist
+          python3 -c "import build_backend; print(build_backend.build_wheel('dist'))"
