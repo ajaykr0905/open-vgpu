@@ -6,11 +6,12 @@ backend-path = ["."]
 [project]
 name = "nodus-datacenter"
 version = "0.1.0.dev17"
-description = "Local GPU allocation and explicit capacity lending for Nodus operators"
+description = "Nodus GPU: open-source GPU virtualization, local training and inference, and one-click Nodus Pro capacity sharing"
 requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 authors = [{name = "Nodus"}]
 dependencies = []
 
 [project.scripts]
+nodus-gpu = "nodus_dc.cli:main"
 nodus-dc = "nodus_dc.cli:main"

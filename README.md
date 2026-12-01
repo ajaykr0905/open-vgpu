@@ -1,8 +1,9 @@
-# Nodus Datacenter
+# Nodus GPU (`nodus-gpu` / `nodus-dc`)
 
-See your GPUs, manage allocations, and run inference or training on your own host.
-Use it locally without a Nodus account. Connect to Nodus when you want fleet
-monitoring and optional capacity sharing.
+Open-source GPU virtualization and local workload software for teams with 1 to 1,000+ NVIDIA GPUs.
+Run your own local PyTorch training, vLLM/SGLang inference, and MIG partitions completely offline,
+burst overflow jobs to Nodus Cloud from the same CLI, and flip one switch (`nodus-gpu share on`)
+to install Nodus Pro and monetize idle capacity.
 
 **Development prerelease · Linux · NVIDIA GPUs · Python 3.11+**
 

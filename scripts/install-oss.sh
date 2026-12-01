@@ -26,5 +26,6 @@ python3 "$(dirname "$0")/../tools/install.py" install \
   --state-dir "$STATE_DIR"
 
 ln -sf "$PREFIX/current/bin/nodus-dc" /usr/local/bin/nodus-dc
-echo "Installed nodus-dc (Open Source Core) -> /usr/local/bin/nodus-dc"
-echo "Run: nodus-dc quickstart"
+ln -sf "$PREFIX/current/bin/nodus-gpu" /usr/local/bin/nodus-gpu
+echo "Installed Nodus GPU (Open Source Core) -> /usr/local/bin/nodus-gpu (alias: nodus-dc)"
+echo "Run: nodus-gpu quickstart"

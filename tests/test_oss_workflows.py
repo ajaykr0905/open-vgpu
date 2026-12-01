@@ -161,6 +161,16 @@ class TestOSSExtensionAndSimpleWorkflows(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             self.assertEqual(cli_main(["--state-dir", td, "quickstart"]), 0)
             self.assertEqual(cli_main(["--state-dir", td, "connect", "--token", "nodus_et_0123456789abcdef0123456789"]), 0)
+            self.assertEqual(cli_main(["--state-dir", td, "login", "--api-key", "nodus_key_0123456789abcdef", "--namespace", "my-team"]), 0)
+            self.assertEqual(cli_main(["--state-dir", td, "submit", "--name", "burst-1", "--image", "pytorch/pytorch:latest",
+                                       "--gpu", "a100", "--interruptible", "--dry-run", "--", "python3", "train.py"]), 0)
+            self.assertEqual(cli_main(["--state-dir", td, "share", "on", "--token", "nodus_et_0123456789abcdef0123456789"]), 0)
+            self.assertEqual(cli_main(["--state-dir", td, "share", "status"]), 0)
+            self.assertEqual(cli_main(["--state-dir", td, "share", "off"]), 0)
+            from nodus_dc.dashboard import HTML
+            self.assertIn("Nodus GPU", HTML)
+            self.assertIn("Burst to Nodus Cloud", HTML)
+            self.assertIn("Share Idle GPUs (Nodus Pro)", HTML)
 
 
 if __name__ == "__main__":

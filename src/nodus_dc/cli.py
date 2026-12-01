@@ -69,6 +69,30 @@ def parser():
     conn_p.add_argument("--token", required=True, help="BYOC enrollment token (nodus_et_...) from console.nodus-compute.ai")
     conn_p.add_argument("--platform-url", default="https://api.nodus-compute.ai")
     conn_p.add_argument("--share-idle", action="store_true", help="enable encrypted idle-capacity monetization")
+
+    login_p = sub.add_parser("login", help="save a Nodus API key so you can submit overflow jobs to Nodus Cloud")
+    login_p.add_argument("--api-key", required=True)
+    login_p.add_argument("--api-url", default="https://api.nodus-compute.ai")
+    login_p.add_argument("--namespace", default="default")
+
+    sub_p = sub.add_parser("submit", help="submit a training or inference job directly to Nodus Cloud")
+    sub_p.add_argument("--name", required=True, help="job name")
+    sub_p.add_argument("--image", required=True, help="container image")
+    sub_p.add_argument("--gpu", default="a100", help="target accelerator class (e.g. a100, h100, l40s)")
+    sub_p.add_argument("--count", type=int, default=1, help="number of GPUs")
+    sub_p.add_argument("--interruptible", action="store_true", help="opt into cheaper interruptible idle capacity")
+    sub_p.add_argument("--dry-run", action="store_true", help="print job manifest without submitting")
+    sub_p.add_argument("job_cmd", nargs=argparse.REMAINDER, help="command to run after --")
+
+    sub.add_parser("jobs", help="list jobs submitted to Nodus Cloud")
+
+    share_p = sub.add_parser("share", help="one-command toggle to route Nodus demand onto your idle GPUs")
+    share_sub = share_p.add_subparsers(dest="share_action", required=True)
+    sh_on = share_sub.add_parser("on", help="enable idle-capacity demand routing (installs/activates Nodus Pro)")
+    sh_on.add_argument("--token", default=None, help="BYOC enrollment token (nodus_et_...) on first enable")
+    sh_on.add_argument("--platform-url", default="https://api.nodus-compute.ai")
+    share_sub.add_parser("off", help="pause idle-capacity sharing (keep GPUs 100% local)")
+    share_sub.add_parser("status", help="show idle-sharing and Nodus Pro status")
     connection = sub.add_parser("connection")
     actions = connection.add_subparsers(dest="connection_action", required=True)
     for action in ("review", "connect", "sync", "disconnect"):
@@ -166,6 +190,35 @@ def main(argv=None):
         if args.command == "connect":
             from .extension import prepare_connect
             res = prepare_connect(state, enrollment_token=args.token, platform_url=args.platform_url, share_idle=args.share_idle)
+            print(json.dumps(res, indent=2, sort_keys=True, allow_nan=False))
+            return 0
+        if args.command == "login":
+            from .platform_jobs import PlatformClient
+            res = PlatformClient(state).login(api_key=args.api_key, api_url=args.api_url, namespace=args.namespace)
+            print(json.dumps(res, indent=2, sort_keys=True, allow_nan=False))
+            return 0
+        if args.command == "submit":
+            from .platform_jobs import PlatformClient
+            cmd = args.job_cmd[1:] if args.job_cmd[:1] == ["--"] else args.job_cmd
+            res = PlatformClient(state).submit_job(
+                name=args.name, image=args.image, command=cmd, gpu_type=args.gpu,
+                gpu_count=args.count, interruptible=args.interruptible, dry_run=args.dry_run,
+            )
+            print(json.dumps(res, indent=2, sort_keys=True, allow_nan=False))
+            return 0
+        if args.command == "jobs":
+            from .platform_jobs import PlatformClient
+            print(json.dumps(PlatformClient(state).list_jobs(), indent=2, sort_keys=True, allow_nan=False))
+            return 0
+        if args.command == "share":
+            from .platform_jobs import PlatformClient
+            client = PlatformClient(state)
+            if args.share_action == "on":
+                res = client.share_on(enrollment_token=args.token, platform_url=args.platform_url)
+            elif args.share_action == "off":
+                res = client.share_off()
+            else:
+                res = client.share_status()
             print(json.dumps(res, indent=2, sort_keys=True, allow_nan=False))
             return 0
         bridge_token = token_file(args.bridge_token_file) if getattr(args, "bridge_token_file", None) else None
