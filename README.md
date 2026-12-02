@@ -12,7 +12,7 @@
 
 By **[Nodus Compute](https://nodus-compute.ai)**
 
-Run PyTorch training, vLLM/SGLang inference, and NVIDIA MIG partitions on your own GPUs offline. Upgrade to **Nodus Fabric** in one command to unlock fractional vGPUs and monetize idle capacity.
+Run PyTorch training, vLLM/SGLang inference, and NVIDIA MIG partitions on your own GPUs offline. Sign up for a free **[Nodus](https://data-center.nodus-compute.ai)** account and connect your idle GPUs to unlock **Nodus Fabric** (full fractional vGPUs, sub-second wake, encrypted enclaves, and automatic idle earnings) for free.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/nodus-compute/open-vgpu/ci.yml?branch=main&label=CI&style=flat)](https://github.com/nodus-compute/open-vgpu/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/nodus-compute/open-vgpu?include_prereleases&style=flat)](https://github.com/nodus-compute/open-vgpu/releases)
@@ -81,25 +81,27 @@ The installer links `open-vgpu` alongside the short alias `vgpu` (plus backwards
 - **Hardware NVIDIA MIG management.** Split and reset MIG-capable GPUs (`A100`, `H100`, `B200`) safely under exclusive maintenance leases (`open-vgpu mig split` / `mig reset`).
 - **Local browser dashboard.** Token-in-memory read-only web UI with 5-second auto-refresh, live availability projection, and quick-launch command builder.
 - **Seamless Nodus Cloud overflow.** Submit burst jobs directly to Nodus Cloud (`open-vgpu login` / `open-vgpu submit`) when your local GPUs are full.
-- **One-command Nodus Fabric upgrade.** Connect your idle GPUs to [data-center.nodus-compute.ai](https://data-center.nodus-compute.ai) (`open-vgpu share on --token nodus_et_...`) to install **Nodus Fabric** and earn on spare capacity while keeping local priority.
+- **Free Nodus Fabric unlock.** Sign up at [data-center.nodus-compute.ai](https://data-center.nodus-compute.ai) and run `open-vgpu share on --token nodus_et_...` to unlock **Nodus Fabric** for free whenever you let Nodus run encrypted workloads on your idle GPU capacity (your own jobs always keep priority).
 
 ---
 
 ## `open-vgpu` vs. Nodus Fabric
 
+Nodus Fabric is **not a paid tier**. It is completely **free** when you sign up for Nodus and opt in to let Nodus run encrypted workloads on your idle GPU capacity, and you earn on every idle GPU-hour used.
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/architecture-light.svg" />
-    <img src="docs/assets/readme/architecture-light.svg" alt="open-vgpu open-source core and Nodus Fabric enterprise virtualization architecture" width="900" />
+    <img src="docs/assets/readme/architecture-light.svg" alt="open-vgpu open-source core and Nodus Fabric free platform runtime architecture" width="900" />
   </picture>
 </div>
 
 <br />
 
-| Capability | **`open-vgpu`** (Open Source, Apache-2.0) | **Nodus Fabric** (Enterprise Runtime) |
+| Capability | **`open-vgpu`** (Open Source, Apache-2.0) | **Nodus Fabric** (Free with Nodus Account) |
 | --- | --- | --- |
-| **Cost & account** | Free, 100% offline, no account required | Installed via `open-vgpu share on --token ...` |
+| **Cost** | Free, 100% offline, no account required | **Free** when connected to Nodus to share idle capacity (and earns payouts on idle GPUs) |
 | **Local training & inference** | PyTorch training, vLLM & SGLang serving | Full support + auto-tuned FP8 / NVFP4 / AWQ-Marlin / EAGLE-3 profiles |
 | **GPU partitioning** | Whole-GPU & hardware NVIDIA MIG | Software fractional vGPUs on **any** NVIDIA GPU (`A10`, `L40S`, `A6000`, `A100`, `H100`, `B200`, `B300`) with +0.08% overhead and 100% OOM containment |
 | **Compute & tail-latency QoS** | Standard Docker / MIG | Disjoint CUDA Green Contexts (-77% p95 tail latency) + sub-second model wake (0.25 to 0.44 s) |
