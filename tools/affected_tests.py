@@ -22,6 +22,7 @@ FULL_SUITE_TRIGGERS = (
     ".github/workflows/",
     "tools/",
     "scripts/",
+    "shim/",
 )
 
 

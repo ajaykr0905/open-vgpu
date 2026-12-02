@@ -40,6 +40,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Build libopenvgpu.so (zero CUDA headers)
+        run: sh shim/build.sh shim/build
       - name: Run selected tests (${{ needs.scope.outputs.mode }})
         run: |
           if [ "${{ needs.scope.outputs.tests }}" = "discover" ]; then

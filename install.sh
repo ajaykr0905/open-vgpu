@@ -36,6 +36,12 @@ $SUDO python3 "$SRC_DIR/tools/install.py" install \
   --prefix "$PREFIX" \
   --state-dir "$STATE_DIR"
 
+if command -v gcc >/dev/null 2>&1 && [ -f "$SRC_DIR/shim/build.sh" ]; then
+  $SUDO mkdir -p "$PREFIX/shim"
+  $SUDO cp -R "$SRC_DIR/shim/"* "$PREFIX/shim/"
+  $SUDO sh "$PREFIX/shim/build.sh" "$PREFIX/shim/build"
+fi
+
 $SUDO ln -sf "$PREFIX/current/bin/open-vgpu" "$BIN_DIR/open-vgpu"
 $SUDO ln -sf "$PREFIX/current/bin/vgpu" "$BIN_DIR/vgpu"
 $SUDO ln -sf "$PREFIX/current/bin/nodus-gpu" "$BIN_DIR/nodus-gpu"

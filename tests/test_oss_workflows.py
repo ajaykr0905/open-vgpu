@@ -171,6 +171,13 @@ class TestOSSExtensionAndSimpleWorkflows(unittest.TestCase):
             self.assertIn("Nodus GPU", HTML)
             self.assertIn("Burst to Nodus Cloud", HTML)
             self.assertIn("Share Idle GPUs (Nodus Pro)", HTML)
+            self.assertEqual(cli_main(["--state-dir", td, "slice", "create", "--gpu", "0", "--mem", "12g", "--gpu-total-mb", "40960"]), 0)
+            self.assertEqual(cli_main(["--state-dir", td, "slice", "list", "--active"]), 0)
+            from nodus_dc.vgpu_oss import OpenVGPUManager
+            mgr = OpenVGPUManager(Path(td))
+            self.assertEqual(mgr.committed_mb(0), 12288)
+            with self.assertRaises(Error):
+                mgr.create(gpu_index=0, mem_limit_mb=30000, gpu_total_mb=40960)
 
 
 if __name__ == "__main__":

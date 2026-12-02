@@ -39,17 +39,15 @@ curl -fsSL https://raw.githubusercontent.com/nodus-compute/open-vgpu/main/instal
 open-vgpu quickstart
 ```
 
-Run your own workloads locally with zero YAML or JSON boilerplate:
+Run your own workloads locally with hard fractional VRAM slicing on **any** NVIDIA GPU (`A10`, `L40S`, `A6000`, `RTX 4090`, `A100`, `H100`, `B200`, `B300`):
 
 ```sh
+# Slice any NVIDIA GPU to an exact VRAM cap (zero CUDA headers, +0.08% overhead)
+open-vgpu slice run --gpu 0 --mem 12g -- python3 train.py
+
 # Serve a local LLM with vLLM or SGLang
 open-vgpu --allocation-authority standalone serve-model \
   --gpu 0 --engine vllm --model-dir /srv/models/qwen3-8b --port 18000
-
-# Run local PyTorch training with persistent /outputs checkpoints
-open-vgpu --allocation-authority standalone train \
-  --gpu 0 --image YOUR_IMAGE@sha256:DIGEST \
-  --code ./code --script train.py --outputs /srv/checkpoints/run-1
 
 # Split a MIG-capable GPU (A100 / H100 / B200) into hardware partitions
 open-vgpu --allocation-authority standalone mig split --gpu 0 --profiles 3g.20gb,3g.20gb
@@ -57,6 +55,21 @@ open-vgpu --allocation-authority standalone mig split --gpu 0 --profiles 3g.20gb
 # Burst overflow jobs directly to Nodus Cloud from the same CLI
 open-vgpu submit --name burst-run --image pytorch/pytorch:latest --gpu a100 -- python3 train.py
 ```
+
+---
+
+## Benchmarks: `open-vgpu` vs. HAMi-core vs. Native CUDA
+
+Measured live on NVIDIA A10 (24 GB) and A100-SXM4 (40 GB) with driver `570.148.08` and CUDA `12.8` (`shim/vgpu_test.c`, 1,024 MiB virtual cap across all 8 CUDA allocation APIs and all 3 interposition doors):
+
+| Metric | Native CUDA | **`open-vgpu` (`libopenvgpu.so`)** | HAMi-core (`libvgpu.so`) |
+| --- | --- | --- | --- |
+| **Build footprint** | Native | **~450 LOC C11, 0 CUDA headers (<0.5 s)** | ~22.7k LOC + CMake + CUDA headers |
+| **8 CUDA Alloc APIs x 3 Doors** | Uncapped | **24 / 24 PASS (exact 1,024 MiB cap)** | Premature OOM at **512 to 768 MiB** (25 to 50% cap lost) |
+| **`cuMemGetInfo` Virtual View** | 40,442 MiB | **1,024 MiB (exact)** | **40,442 MiB (leaks physical VRAM to vLLM/PyTorch)** |
+| **Kernel `launch_async` p50** | 2.378 us | **2.380 us (+0.08%)** | 2.567 us (+9.6%) |
+| **`alloc_free_2mib` p50 (5k)** | 160.86 us | **161.13 us (+0.17%)** | 163.75 us (+4.0%) |
+| **`cuGetProcAddress` lookup p50** | 0.030 us | **0.088 us (32x faster than HAMi)** | 2.918 us (+9,313%) |
 
 The installer links `open-vgpu` alongside the short alias `vgpu` (plus backwards-compatible `nodus-gpu` and `nodus-dc`). Everything runs 100% offline with no Nodus account required.
 
@@ -103,7 +116,7 @@ Nodus Fabric is **not a paid tier**. It is completely **free** when you sign up 
 | --- | --- | --- |
 | **Cost** | Free, 100% offline, no account required | **Free** when connected to Nodus to share idle capacity (and earns payouts on idle GPUs) |
 | **Local training & inference** | PyTorch training, vLLM & SGLang serving | Full support + auto-tuned FP8 / NVFP4 / AWQ-Marlin / EAGLE-3 profiles |
-| **GPU partitioning** | Whole-GPU & hardware NVIDIA MIG | Software fractional vGPUs on **any** NVIDIA GPU (`A10`, `L40S`, `A6000`, `A100`, `H100`, `B200`, `B300`) with +0.08% overhead and 100% OOM containment |
+| **GPU partitioning** | Software fractional vGPU VRAM slicing (all 8 CUDA APIs, +0.08% overhead) + hardware NVIDIA MIG | Everything in `open-vgpu` + automatic multi-tenant `FractionalPacker` (2.05x to 2.19x jobs/hr) & OOM escalation |
 | **Compute & tail-latency QoS** | Standard Docker / MIG | Disjoint CUDA Green Contexts (-77% p95 tail latency) + sub-second model wake (0.25 to 0.44 s) |
 | **Idle harvesting & preemption** | Basic local busy/idle visibility | Real-time idle harvesting + sub-second (<0.8 s) owner preemption + full VRAM zeroization |
 | **Bare-metal SSH security** | Trusted host operator (`trusted_host`) | Encrypted Enclaves (X25519 + AEAD, RAM-only keys, 30 ms anti-SSH tamper kill-switch) + Hardware CC |

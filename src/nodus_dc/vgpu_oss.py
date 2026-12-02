@@ -1,0 +1,179 @@
+"""Open-source software vGPU slice runner backed by libopenvgpu.so.
+
+Enforces hard per-device VRAM caps across all 8 CUDA allocation APIs on any NVIDIA GPU
+(A10, L40S, A6000, RTX 4090, A100, H100, B200, B300) without driver or framework changes.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from .errors import Error
+
+_MEM_RE = re.compile(r"^\s*([0-9]+(?:\.[0-9]+)?)\s*([kmgt]?i?b?)?\s*$", re.IGNORECASE)
+
+
+def parse_mem_mb(spec: str | int | float) -> int:
+    if isinstance(spec, (int, float)) and not isinstance(spec, bool):
+        val = int(spec)
+        if val <= 0:
+            raise Error("invalid_request", "memory limit must be positive", 400)
+        return val
+    if not isinstance(spec, str) or not spec.strip():
+        raise Error("invalid_request", "memory limit must be a size like 12g or 8192m", 400)
+    m = _MEM_RE.match(spec)
+    if not m:
+        raise Error("invalid_request", f"invalid memory size: {spec!r}", 400)
+    num = float(m.group(1))
+    unit = (m.group(2) or "m").lower()
+    if unit in {"m", "mb", "mib"}:
+        mb = int(num)
+    elif unit in {"g", "gb", "gib"}:
+        mb = int(num * 1024)
+    elif unit in {"k", "kb", "kib"}:
+        mb = max(1, int(num / 1024))
+    elif unit in {"t", "tb", "tib"}:
+        mb = int(num * 1024 * 1024)
+    else:
+        raise Error("invalid_request", f"unsupported memory unit in {spec!r}", 400)
+    if mb <= 0:
+        raise Error("invalid_request", "memory limit must be positive", 400)
+    return mb
+
+
+def _shim_src_dir() -> Path:
+    here = Path(__file__).resolve()
+    for parent in (here.parents[2], here.parents[1], Path.cwd()):
+        cand = parent / "shim"
+        if (cand / "openvgpu.c").is_file():
+            return cand
+    return Path("/opt/open-vgpu/shim")
+
+
+def ensure_open_shim(build_dir: Path | None = None) -> Path:
+    src = _shim_src_dir()
+    out = Path(build_dir) if build_dir else (src / "build")
+    lib = out / "libopenvgpu.so"
+    if lib.is_file():
+        return lib
+    build_sh = src / "build.sh"
+    if not build_sh.is_file():
+        raise Error("shim_missing", f"libopenvgpu.so source not found at {src}", 503)
+    out.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(["sh", str(build_sh), str(out)], capture_output=True, text=True, timeout=60)
+    if proc.returncode != 0:
+        raise Error("shim_build_failed", proc.stderr.strip() or proc.stdout.strip(), 500)
+    return lib
+
+
+class OpenVGPUManager:
+    """Manages local open-source software vGPU slices (hard VRAM fence + shared cap)."""
+
+    def __init__(self, state_dir: Path, *, headroom_mb: int = 512):
+        self.state_dir = Path(state_dir)
+        self.vgpu_dir = self.state_dir / "slices"
+        self.vgpu_dir.mkdir(parents=True, exist_ok=True)
+        self.ledger_path = self.vgpu_dir / "ledger.json"
+        self.headroom_mb = headroom_mb
+
+    def _load(self) -> dict[str, dict[str, Any]]:
+        if not self.ledger_path.is_file():
+            return {}
+        try:
+            d = json.loads(self.ledger_path.read_text())
+            return d if isinstance(d, dict) else {}
+        except Exception:
+            return {}
+
+    def _save(self, data: dict[str, dict[str, Any]]) -> None:
+        tmp = self.ledger_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, sort_keys=True))
+        os.replace(tmp, self.ledger_path)
+
+    @staticmethod
+    def query_gpu_mem_mb(gpu_index: int) -> int:
+        if not shutil.which("nvidia-smi"):
+            raise Error("gpu_not_found", "nvidia-smi not found (pass --gpu-total-mb for offline testing)", 503)
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=index,memory.total", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=5,
+        )
+        for line in proc.stdout.strip().splitlines():
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) >= 2 and int(parts[0]) == gpu_index:
+                return int(float(parts[1]))
+        raise Error("gpu_not_found", f"GPU index {gpu_index} not found", 404)
+
+    def committed_mb(self, gpu_index: int) -> int:
+        return sum(
+            int(s.get("mem_limit_mb", 0))
+            for s in self._load().values()
+            if s.get("gpu_index") == gpu_index and s.get("state") in {"reserved", "running"}
+        )
+
+    def create(self, *, gpu_index: int, mem_limit_mb: int, name: str = "", gpu_total_mb: int | None = None) -> dict[str, Any]:
+        total = gpu_total_mb if gpu_total_mb is not None else self.query_gpu_mem_mb(gpu_index)
+        committed = self.committed_mb(gpu_index)
+        usable = max(0, total - self.headroom_mb)
+        if committed + mem_limit_mb > usable:
+            raise Error(
+                "insufficient_gpu_memory",
+                f"GPU {gpu_index} cannot admit {mem_limit_mb} MiB ({committed} MiB already committed of {usable} MiB usable)",
+                409,
+            )
+        sid = f"vgpu-{uuid.uuid4().hex[:10]}"
+        sdir = self.vgpu_dir / sid
+        sdir.mkdir(parents=True, exist_ok=True)
+        rec = {
+            "slice_id": sid,
+            "name": name or sid,
+            "gpu_index": gpu_index,
+            "mem_limit_mb": mem_limit_mb,
+            "shared_path": str(sdir / "shared.shm"),
+            "state": "reserved",
+            "created_at": time.time(),
+        }
+        data = self._load()
+        data[sid] = rec
+        self._save(data)
+        return rec
+
+    def list_slices(self, *, active_only: bool = False) -> list[dict[str, Any]]:
+        out = [
+            r for r in self._load().values()
+            if not active_only or r.get("state") in {"reserved", "running"}
+        ]
+        return sorted(out, key=lambda r: r.get("created_at", 0.0))
+
+    def stop(self, slice_id: str) -> dict[str, Any]:
+        data = self._load()
+        if slice_id not in data:
+            raise Error("slice_not_found", f"slice {slice_id} not found", 404)
+        data[slice_id]["state"] = "stopped"
+        data[slice_id]["stopped_at"] = time.time()
+        self._save(data)
+        return data[slice_id]
+
+    def run_in_slice(self, *, gpu_index: int, mem_limit_mb: int, command: list[str], gpu_total_mb: int | None = None) -> int:
+        """Run a local command inside a hard-fenced open-vgpu memory slice."""
+        if not command:
+            raise Error("invalid_request", "provide a command after -- (for example: open-vgpu slice run --gpu 0 --mem 12g -- python3 train.py)", 400)
+        lib = ensure_open_shim(self.state_dir / "bin")
+        rec = self.create(gpu_index=gpu_index, mem_limit_mb=mem_limit_mb, gpu_total_mb=gpu_total_mb)
+        env = os.environ.copy()
+        env["CUDA_VISIBLE_DEVICES"] = str(gpu_index)
+        env["LD_PRELOAD"] = str(lib)
+        env["VGPU_MEM_LIMIT_MB"] = str(mem_limit_mb)
+        env["VGPU_SHARED"] = rec["shared_path"]
+        try:
+            proc = subprocess.run(command, env=env)
+            return proc.returncode
+        finally:
+            self.stop(rec["slice_id"])

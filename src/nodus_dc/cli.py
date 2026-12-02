@@ -45,6 +45,23 @@ def parser():
     mig_rs = mig_sub.add_parser("reset", help="disable MIG and restore whole-GPU mode")
     mig_rs.add_argument("--gpu", default="0", help="GPU index or GPU-... UUID")
 
+    sl_p = sub.add_parser("slice", help="software fractional vGPU memory slicing on any NVIDIA GPU (libopenvgpu.so)")
+    sl_sub = sl_p.add_subparsers(dest="slice_action", required=True)
+    sl_c = sl_sub.add_parser("create", help="reserve a software vGPU memory slice")
+    sl_c.add_argument("--gpu", type=int, default=0)
+    sl_c.add_argument("--mem", required=True, help="VRAM cap, e.g. 12g, 8192m")
+    sl_c.add_argument("--name", default="")
+    sl_c.add_argument("--gpu-total-mb", type=int, default=None)
+    sl_l = sl_sub.add_parser("list", help="list software vGPU slices")
+    sl_l.add_argument("--active", action="store_true")
+    sl_s = sl_sub.add_parser("stop", help="release a software vGPU slice")
+    sl_s.add_argument("slice_id")
+    sl_r = sl_sub.add_parser("run", help="run any command inside a hard-fenced software vGPU slice")
+    sl_r.add_argument("--gpu", type=int, default=0)
+    sl_r.add_argument("--mem", required=True, help="VRAM cap, e.g. 12g, 8192m")
+    sl_r.add_argument("--gpu-total-mb", type=int, default=None)
+    sl_r.add_argument("slice_cmd", nargs=argparse.REMAINDER, help="command to run after --")
+
     train_p = sub.add_parser("train", help="one-command local PyTorch training on a whole GPU or MIG partition")
     train_p.add_argument("--gpu", default="0", help="GPU index, GPU-... UUID, or MIG-... UUID")
     train_p.add_argument("--image", required=True, help="preloaded digest-pinned training image")
@@ -186,6 +203,20 @@ def main(argv=None):
         if args.command == "quickstart":
             from .simple import quickstart
             print(json.dumps(quickstart(state), indent=2, sort_keys=True, allow_nan=False))
+            return 0
+        if args.command == "slice":
+            from .vgpu_oss import OpenVGPUManager, parse_mem_mb
+            mgr = OpenVGPUManager(state)
+            if args.slice_action == "create":
+                res = mgr.create(gpu_index=args.gpu, mem_limit_mb=parse_mem_mb(args.mem), name=args.name, gpu_total_mb=args.gpu_total_mb)
+            elif args.slice_action == "list":
+                res = {"slices": mgr.list_slices(active_only=args.active)}
+            elif args.slice_action == "stop":
+                res = mgr.stop(args.slice_id)
+            else:
+                cmd = args.slice_cmd[1:] if args.slice_cmd[:1] == ["--"] else args.slice_cmd
+                return mgr.run_in_slice(gpu_index=args.gpu, mem_limit_mb=parse_mem_mb(args.mem), command=cmd, gpu_total_mb=args.gpu_total_mb)
+            print(json.dumps(res, indent=2, sort_keys=True, allow_nan=False))
             return 0
         if args.command == "connect":
             from .extension import prepare_connect

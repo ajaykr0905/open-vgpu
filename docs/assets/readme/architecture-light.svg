@@ -15,10 +15,10 @@
   <line x1="52" y1="152" x2="414" y2="152" stroke="#e2e8f0" stroke-width="1"/>
 
   <g font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="13" fill="#1e293b">
-    <circle cx="58" cy="178" r="2.5" fill="#64748b"/><text x="72" y="182">Live GPU inventory, health &amp; local web UI</text>
-    <circle cx="58" cy="206" r="2.5" fill="#64748b"/><text x="72" y="210">One-command PyTorch training + checkpoints</text>
-    <circle cx="58" cy="234" r="2.5" fill="#64748b"/><text x="72" y="238">One-command vLLM &amp; SGLang local serving</text>
-    <circle cx="58" cy="262" r="2.5" fill="#64748b"/><text x="72" y="266">Hardware NVIDIA MIG split &amp; durable leases</text>
+    <circle cx="58" cy="178" r="2.5" fill="#64748b"/><text x="72" y="182">Software vGPU VRAM slicing (all 8 CUDA APIs)</text>
+    <circle cx="58" cy="206" r="2.5" fill="#64748b"/><text x="72" y="210">Exact cuMemGetInfo &amp; NVML virtual memory</text>
+    <circle cx="58" cy="234" r="2.5" fill="#64748b"/><text x="72" y="238">One-command PyTorch train &amp; vLLM/SGLang serve</text>
+    <circle cx="58" cy="262" r="2.5" fill="#64748b"/><text x="72" y="266">Hardware NVIDIA MIG split &amp; local web UI</text>
     <circle cx="58" cy="290" r="2.5" fill="#64748b"/><text x="72" y="294">Overflow cloud burst via open-vgpu submit</text>
   </g>
 
