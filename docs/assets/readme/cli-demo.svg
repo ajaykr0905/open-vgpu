@@ -1,31 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390">
-  <rect width="880" height="390" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-  <rect width="880" height="38" rx="14" fill="#161b22"/>
-  <rect y="24" width="880" height="14" fill="#161b22"/>
-  <circle cx="22" cy="19" r="6" fill="#ff5f56"/>
-  <circle cx="42" cy="19" r="6" fill="#ffbd2e"/>
-  <circle cx="62" cy="19" r="6" fill="#27c93f"/>
-  <text x="440" y="23" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#8b949e">ubuntu@gpu-node-01 — open-vgpu</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 390" width="940" height="390">
+  <rect width="940" height="390" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <rect width="940" height="40" rx="14" fill="#161b22"/>
+  <rect y="26" width="940" height="14" fill="#161b22"/>
+  <circle cx="24" cy="20" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="20" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="20" r="6" fill="#27c93f"/>
+  <g transform="translate(382, 5) scale(0.3)" fill="none" stroke="#ecece8" stroke-width="5.5">
+    <path d="M12 50H88"/><circle cx="50" cy="50" r="12"/>
+  </g>
+  <text x="418" y="24" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#9ca3af">open-vgpu · Nodus Compute</text>
 
-  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13.5">
-    <text x="24" y="72" fill="#3fb950">$</text>
-    <text x="40" y="72" fill="#f0f6fc">curl -fsSL https://raw.githubusercontent.com/nodus-compute/open-vgpu/main/install.sh | bash</text>
-    <text x="24" y="96" fill="#8b949e">✓ Verified checksum · Installed open-vgpu → /usr/local/bin/open-vgpu (alias: vgpu)</text>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">
+    <text x="28" y="74" fill="#3fb950">$</text>
+    <text x="44" y="74" fill="#f0f6fc">curl -fsSL https://raw.githubusercontent.com/nodus-compute/open-vgpu/main/install.sh | bash</text>
+    <text x="28" y="98" fill="#8b949e">✓ Verified checksum · Installed open-vgpu → /usr/local/bin/open-vgpu (alias: vgpu)</text>
 
-    <text x="24" y="130" fill="#3fb950">$</text>
-    <text x="40" y="130" fill="#f0f6fc">open-vgpu quickstart</text>
-    <text x="24" y="154" fill="#79c0ff">  GPU 0  NVIDIA H100 80GB HBM3   |  0% util  |   0.0 / 80.0 GiB  |  MIG Ready  |  IDLE</text>
-    <text x="24" y="176" fill="#79c0ff">  GPU 1  NVIDIA H100 80GB HBM3   |  0% util  |   0.0 / 80.0 GiB  |  MIG Ready  |  IDLE</text>
-    <text x="24" y="198" fill="#8b949e">  Edition: open-vgpu (Apache-2.0) · Dashboard: http://127.0.0.1:7441</text>
+    <text x="28" y="132" fill="#3fb950">$</text>
+    <text x="44" y="132" fill="#f0f6fc">open-vgpu quickstart</text>
+    <text x="28" y="156" fill="#79c0ff">  GPU 0  NVIDIA H100 80GB HBM3  |  0% util  |   0.0 / 80.0 GiB  |  MIG Ready  |  IDLE</text>
+    <text x="28" y="178" fill="#79c0ff">  GPU 1  NVIDIA H100 80GB HBM3  |  0% util  |   0.0 / 80.0 GiB  |  MIG Ready  |  IDLE</text>
+    <text x="28" y="200" fill="#8b949e">  Edition: open-vgpu (Apache-2.0) · Local UI: http://127.0.0.1:7441</text>
 
-    <text x="24" y="232" fill="#3fb950">$</text>
-    <text x="40" y="232" fill="#f0f6fc">open-vgpu serve-model --gpu 0 --engine vllm --model-dir /srv/models/qwen3-8b --port 18000</text>
-    <text x="24" y="256" fill="#3fb950">✓ Lease active (gen 1) · Serving OpenAI API at http://127.0.0.1:18000/v1</text>
+    <text x="28" y="234" fill="#3fb950">$</text>
+    <text x="44" y="234" fill="#f0f6fc">open-vgpu serve-model --gpu 0 --engine vllm --model-dir /srv/models/qwen3-8b --port 18000</text>
+    <text x="28" y="258" fill="#3fb950">✓ Lease active (gen 1) · Serving OpenAI API at http://127.0.0.1:18000/v1</text>
 
-    <text x="24" y="290" fill="#3fb950">$</text>
-    <text x="40" y="290" fill="#f0f6fc">open-vgpu share on --token nodus_et_9f4a8c2e1b7d...</text>
-    <text x="24" y="314" fill="#d2a8ff">✓ Nodus Fabric attached (/run/nodus-dc/extension.sock)</text>
-    <text x="24" y="336" fill="#3fb950">✓ Fractional vGPU + Encrypted Enclave active · Idle GPUs earning on Nodus (reclaim &lt;0.8s)</text>
-    <text x="24" y="366" fill="#8b949e">  Run your own jobs anytime — local workloads always keep priority.</text>
+    <text x="28" y="292" fill="#3fb950">$</text>
+    <text x="44" y="292" fill="#f0f6fc">open-vgpu share on --token nodus_et_9f4a8c2e1b7d...</text>
+    <text x="28" y="316" fill="#6ee7b7">✓ Nodus Fabric attached (/run/nodus-dc/extension.sock)</text>
+    <text x="28" y="338" fill="#3fb950">✓ Fractional vGPU + Encrypted Enclave active · Idle GPUs earning (reclaim &lt;0.8s)</text>
+    <text x="28" y="366" fill="#8b949e">  Your local workloads always keep priority.</text>
   </g>
 </svg>

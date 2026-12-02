@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" width="640" height="120">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#3b82f6"/>
-      <stop offset="100%" stop-color="#10b981"/>
-    </linearGradient>
-  </defs>
-  <rect x="122" y="26" width="68" height="68" rx="16" fill="url(#g)"/>
-  <path d="M140 76V44l32 32V44" fill="none" stroke="#0b1120" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="208" y="75" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="46" font-weight="800" letter-spacing="-1.6" fill="#f8fafc">open-vgpu</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 124" width="640" height="124">
+  <g transform="translate(114, 18) scale(0.95)" fill="none" stroke="#ecece8" stroke-width="5" stroke-linecap="round">
+    <path d="M12 50H88"/>
+    <circle cx="50" cy="50" r="12"/>
+  </g>
+  <text x="218" y="76" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="48" font-weight="700" letter-spacing="-1.6" fill="#ecece8">open-vgpu</text>
+  <text x="320" y="108" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="13.5" font-weight="500" letter-spacing="1.4" fill="#9ca3af">BY NODUS COMPUTE</text>
 </svg>

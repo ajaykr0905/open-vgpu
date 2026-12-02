@@ -10,7 +10,9 @@
 
 # Open-source GPU virtualization & local AI orchestration
 
-**Run PyTorch training, vLLM/SGLang inference, and NVIDIA MIG partitions on your own GPUs offline. Upgrade to Nodus Fabric in one command to unlock fractional vGPUs and monetize idle capacity.**
+By **[Nodus Compute](https://nodus-compute.ai)**
+
+Run PyTorch training, vLLM/SGLang inference, and NVIDIA MIG partitions on your own GPUs offline. Upgrade to **Nodus Fabric** in one command to unlock fractional vGPUs and monetize idle capacity.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/nodus-compute/open-vgpu/ci.yml?branch=main&label=CI&style=flat)](https://github.com/nodus-compute/open-vgpu/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/nodus-compute/open-vgpu?include_prereleases&style=flat)](https://github.com/nodus-compute/open-vgpu/releases)
@@ -86,7 +88,11 @@ The installer links `open-vgpu` alongside the short alias `vgpu` (plus backwards
 ## `open-vgpu` vs. Nodus Fabric
 
 <div align="center">
-  <img src="docs/assets/readme/architecture.svg" alt="open-vgpu open-source core and Nodus Fabric enterprise virtualization architecture" width="840" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/architecture-light.svg" />
+    <img src="docs/assets/readme/architecture-light.svg" alt="open-vgpu open-source core and Nodus Fabric enterprise virtualization architecture" width="900" />
+  </picture>
 </div>
 
 <br />

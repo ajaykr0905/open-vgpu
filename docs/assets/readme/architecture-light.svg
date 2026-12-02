@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" width="980" height="340">
+  <rect width="980" height="340" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Left Card: open-vgpu -->
+  <rect x="28" y="28" width="410" height="284" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25"/>
+  <rect x="52" y="48" width="184" height="26" rx="13" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="144" y="65" text-anchor="middle" font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#334155">OPEN SOURCE · APACHE-2.0</text>
+
+  <g transform="translate(52, 88) scale(0.36)" fill="none" stroke="#111111" stroke-width="5.5">
+    <path d="M12 50H88"/><circle cx="50" cy="50" r="12"/>
+  </g>
+  <text x="92" y="112" font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#111111">open-vgpu</text>
+  <text x="52" y="136" font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="12.5" fill="#64748b">100% offline · Zero Nodus account required</text>
+
+  <line x1="52" y1="152" x2="414" y2="152" stroke="#e2e8f0" stroke-width="1"/>
+
+  <g font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="13" fill="#1e293b">
+    <circle cx="58" cy="178" r="2.5" fill="#64748b"/><text x="72" y="182">Live GPU inventory, health &amp; local web UI</text>
+    <circle cx="58" cy="206" r="2.5" fill="#64748b"/><text x="72" y="210">One-command PyTorch training + checkpoints</text>
+    <circle cx="58" cy="234" r="2.5" fill="#64748b"/><text x="72" y="238">One-command vLLM &amp; SGLang local serving</text>
+    <circle cx="58" cy="262" r="2.5" fill="#64748b"/><text x="72" y="266">Hardware NVIDIA MIG split &amp; durable leases</text>
+    <circle cx="58" cy="290" r="2.5" fill="#64748b"/><text x="72" y="294">Overflow cloud burst via open-vgpu submit</text>
+  </g>
+
+  <!-- Center Connector -->
+  <line x1="444" y1="170" x2="530" y2="170" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="536,170 526,164 526,176" fill="#059669"/>
+  <rect x="448" y="138" width="84" height="22" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="490" y="153" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="600" fill="#047857">share on</text>
+
+  <!-- Right Card: Nodus Fabric -->
+  <rect x="542" y="28" width="410" height="284" rx="12" fill="#f0fdf9" stroke="#10b981" stroke-width="1.25"/>
+  <rect x="566" y="48" width="206" height="26" rx="13" fill="#d1fae5" stroke="#10b981" stroke-width="1"/>
+  <text x="669" y="65" text-anchor="middle" font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="0.6" fill="#065f46">ENTERPRISE · NODUS COMPUTE</text>
+
+  <g transform="translate(566, 88) scale(0.36)" fill="none" stroke="#059669" stroke-width="5.5">
+    <path d="M12 50H88"/><circle cx="50" cy="50" r="12"/>
+  </g>
+  <text x="606" y="112" font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#111111">Nodus Fabric</text>
+  <text x="566" y="136" font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="12.5" fill="#475569">Proprietary virtualization &amp; idle monetization</text>
+
+  <line x1="566" y1="152" x2="928" y2="152" stroke="#a7f3d0" stroke-width="1"/>
+
+  <g font-family="-apple-system,Inter,Helvetica,Arial,sans-serif" font-size="13" fill="#1e293b">
+    <circle cx="572" cy="178" r="2.5" fill="#059669"/><text x="586" y="182">Fractional vGPUs on any NVIDIA GPU (A10–B300)</text>
+    <circle cx="572" cy="206" r="2.5" fill="#059669"/><text x="586" y="210">Sub-second wake (0.25s) &amp; Green Context QoS</text>
+    <circle cx="572" cy="234" r="2.5" fill="#059669"/><text x="586" y="238">Multi-tenant packing (2×+ jobs/hr) &amp; OOM fence</text>
+    <circle cx="572" cy="262" r="2.5" fill="#059669"/><text x="586" y="266">Encrypted Enclaves, VRAM scrub &amp; anti-SSH</text>
+    <circle cx="572" cy="290" r="2.5" fill="#059669"/><text x="586" y="294">Idle demand routing + &lt;0.8s owner reclaim</text>
+  </g>
+</svg>
