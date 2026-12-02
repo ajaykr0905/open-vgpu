@@ -1,30 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300">
   <rect width="880" height="300" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
 
-  <!-- Left box: Open Source Core -->
   <rect x="28" y="28" width="388" height="244" rx="12" fill="#162033" stroke="#334155" stroke-width="1.5"/>
-  <rect x="44" y="44" width="140" height="24" rx="12" fill="#1d4ed8" fill-opacity="0.25" stroke="#3b82f6"/>
-  <text x="114" y="60" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="11.5" font-weight="700" fill="#93c5fd">OPEN SOURCE · APACHE-2.0</text>
-  <text x="44" y="96" font-family="-apple-system,Inter,sans-serif" font-size="20" font-weight="700" fill="#f8fafc">nodus-gpu (Core)</text>
+  <rect x="44" y="44" width="144" height="24" rx="12" fill="#1d4ed8" fill-opacity="0.25" stroke="#3b82f6"/>
+  <text x="116" y="60" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="11.5" font-weight="700" fill="#93c5fd">OPEN SOURCE · APACHE-2.0</text>
+  <text x="44" y="96" font-family="-apple-system,Inter,sans-serif" font-size="20" font-weight="700" fill="#f8fafc">open-vgpu</text>
   <text x="44" y="118" font-family="-apple-system,Inter,sans-serif" font-size="12.5" fill="#94a3b8">100% offline · Zero account needed</text>
   <g font-family="-apple-system,Inter,sans-serif" font-size="13" fill="#e2e8f0">
     <text x="44" y="150">• Live GPU inventory, health &amp; local web UI</text>
     <text x="44" y="174">• One-command PyTorch training + checkpoints</text>
     <text x="44" y="198">• One-command vLLM &amp; SGLang local serving</text>
     <text x="44" y="222">• Hardware NVIDIA MIG split &amp; durable SQLite leases</text>
-    <text x="44" y="246">• Burst overflow jobs to Nodus Cloud (<tspan font-family="monospace" fill="#93c5fd">nodus-gpu submit</tspan>)</text>
+    <text x="44" y="246">• Burst overflow jobs to Nodus Cloud (<tspan font-family="monospace" fill="#93c5fd">open-vgpu submit</tspan>)</text>
   </g>
 
-  <!-- Connector arrow -->
   <line x1="416" y1="150" x2="462" y2="150" stroke="#10b981" stroke-width="2.5"/>
   <polygon points="464,150 454,144 454,156" fill="#10b981"/>
   <text x="440" y="136" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#6ee7b7">share on</text>
 
-  <!-- Right box: Nodus Pro -->
   <rect x="464" y="28" width="388" height="244" rx="12" fill="#102523" stroke="#10b981" stroke-width="1.5"/>
-  <rect x="480" y="44" width="160" height="24" rx="12" fill="#059669" fill-opacity="0.28" stroke="#10b981"/>
-  <text x="560" y="60" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="11.5" font-weight="700" fill="#6ee7b7">ENTERPRISE · NODUS PRO</text>
-  <text x="480" y="96" font-family="-apple-system,Inter,sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Proprietary Virtualization</text>
+  <rect x="480" y="44" width="174" height="24" rx="12" fill="#059669" fill-opacity="0.28" stroke="#10b981"/>
+  <text x="567" y="60" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="11.5" font-weight="700" fill="#6ee7b7">ENTERPRISE · NODUS FABRIC</text>
+  <text x="480" y="96" font-family="-apple-system,Inter,sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Nodus Fabric</text>
   <text x="480" y="118" font-family="-apple-system,Inter,sans-serif" font-size="12.5" fill="#94a3b8">Optional 1-command upgrade for idle capacity</text>
   <g font-family="-apple-system,Inter,sans-serif" font-size="13" fill="#e2e8f0">
     <text x="480" y="150">• Any-GPU fractional vGPUs (A10, L40S, A100, H100, B200)</text>

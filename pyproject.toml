@@ -13,5 +13,7 @@ authors = [{name = "Nodus"}]
 dependencies = []
 
 [project.scripts]
+open-vgpu = "nodus_dc.cli:main"
+vgpu = "nodus_dc.cli:main"
 nodus-gpu = "nodus_dc.cli:main"
 nodus-dc = "nodus_dc.cli:main"

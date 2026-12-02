@@ -5,7 +5,7 @@
       <stop offset="100%" stop-color="#2563eb"/>
     </linearGradient>
   </defs>
-  <rect x="132" y="26" width="68" height="68" rx="16" fill="url(#g)"/>
-  <path d="M150 76V44l32 32V44" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="218" y="75" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="46" font-weight="800" letter-spacing="-1.6" fill="#0f172a">nodus-gpu</text>
+  <rect x="122" y="26" width="68" height="68" rx="16" fill="url(#g)"/>
+  <path d="M140 76V44l32 32V44" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="208" y="75" font-family="-apple-system,BlinkMacSystemFont,Inter,Segoe UI,sans-serif" font-size="46" font-weight="800" letter-spacing="-1.6" fill="#0f172a">open-vgpu</text>
 </svg>

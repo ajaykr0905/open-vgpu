@@ -1,13 +1,13 @@
 #!/bin/sh
-# One-line installer for Nodus GPU (nodus-gpu / nodus-dc) — Open Source Core.
+# One-line installer for open-vgpu (Open Source Core by Nodus Compute).
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/nodus-compute/nodus-gpu/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/nodus-compute/open-vgpu/main/install.sh | bash
 set -eu
 
-REPO="nodus-compute/nodus-gpu"
-PREFIX="${NODUS_GPU_PREFIX:-/opt/nodus-gpu}"
-STATE_DIR="${NODUS_GPU_STATE_DIR:-/var/lib/nodus-gpu}"
-BIN_DIR="${NODUS_GPU_BIN_DIR:-/usr/local/bin}"
+REPO="nodus-compute/open-vgpu"
+PREFIX="${OPEN_VGPU_PREFIX:-/opt/open-vgpu}"
+STATE_DIR="${OPEN_VGPU_STATE_DIR:-/var/lib/nodus-dc}"
+BIN_DIR="${OPEN_VGPU_BIN_DIR:-/usr/local/bin}"
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "Error: python3 (3.11+) is required." >&2
@@ -36,9 +36,11 @@ $SUDO python3 "$SRC_DIR/tools/install.py" install \
   --prefix "$PREFIX" \
   --state-dir "$STATE_DIR"
 
+$SUDO ln -sf "$PREFIX/current/bin/open-vgpu" "$BIN_DIR/open-vgpu"
+$SUDO ln -sf "$PREFIX/current/bin/vgpu" "$BIN_DIR/vgpu"
 $SUDO ln -sf "$PREFIX/current/bin/nodus-gpu" "$BIN_DIR/nodus-gpu"
 $SUDO ln -sf "$PREFIX/current/bin/nodus-dc" "$BIN_DIR/nodus-dc"
 
 echo ""
-echo "Installed nodus-gpu -> $BIN_DIR/nodus-gpu (alias: nodus-dc)"
-echo "Run: nodus-gpu quickstart"
+echo "Installed open-vgpu -> $BIN_DIR/open-vgpu (aliases: vgpu, nodus-gpu, nodus-dc)"
+echo "Run: open-vgpu quickstart"

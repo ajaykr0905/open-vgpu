@@ -4,25 +4,25 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/header-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/header-light.svg" />
-    <img alt="nodus-gpu" src="docs/assets/readme/header-light.svg" width="420" />
+    <img alt="open-vgpu" src="docs/assets/readme/header-light.svg" width="420" />
   </picture>
 </a>
 
 # Open-source GPU virtualization & local AI orchestration
 
-**Run PyTorch training, vLLM/SGLang inference, and NVIDIA MIG partitions on your own GPUs offline. Connect to Nodus Pro in one command to unlock fractional vGPUs and monetize idle capacity.**
+**Run PyTorch training, vLLM/SGLang inference, and NVIDIA MIG partitions on your own GPUs offline. Upgrade to Nodus Fabric in one command to unlock fractional vGPUs and monetize idle capacity.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/nodus-compute/nodus-gpu/ci.yml?branch=main&label=CI&style=flat)](https://github.com/nodus-compute/nodus-gpu/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/github/v/release/nodus-compute/nodus-gpu?include_prereleases&style=flat)](https://github.com/nodus-compute/nodus-gpu/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/nodus-compute/open-vgpu/ci.yml?branch=main&label=CI&style=flat)](https://github.com/nodus-compute/open-vgpu/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/nodus-compute/open-vgpu?include_prereleases&style=flat)](https://github.com/nodus-compute/open-vgpu/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat)](LICENSE)
 [![NVIDIA GPUs](https://img.shields.io/badge/NVIDIA-A10%20%7C%20L40S%20%7C%20A100%20%7C%20H100%20%7C%20B200-76b900?style=flat)](docs/support-matrix.md)
-[![GitHub Stars](https://img.shields.io/github/stars/nodus-compute/nodus-gpu?style=flat)](https://github.com/nodus-compute/nodus-gpu/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/nodus-compute/open-vgpu?style=flat)](https://github.com/nodus-compute/open-vgpu/stargazers)
 
-[**Quick Start**](#quick-start) · [**Research & Benchmarks**](https://research.nodus-compute.ai) · [**Documentation**](docs/operator-workflows.md) · [**Data Center Console**](https://data-center.nodus-compute.ai) · [**Nodus Pro**](#open-source-core-vs-nodus-pro)
+[**Quick Start**](#quick-start) · [**Research & Benchmarks**](https://research.nodus-compute.ai) · [**Documentation**](docs/operator-workflows.md) · [**Data Center Console**](https://data-center.nodus-compute.ai) · [**Nodus Fabric**](#open-vgpu-vs-nodus-fabric)
 
 <br />
 
-<img src="docs/assets/readme/cli-demo.svg" alt="nodus-gpu CLI quickstart, local vLLM serving, and one-command Nodus Pro upgrade" width="840" />
+<img src="docs/assets/readme/cli-demo.svg" alt="open-vgpu CLI quickstart, local vLLM serving, and one-command Nodus Fabric upgrade" width="840" />
 
 </div>
 
@@ -33,30 +33,30 @@
 Install on any Linux machine with an NVIDIA GPU, Docker, and NVIDIA Container Toolkit (Python 3.11+, zero external Python dependencies):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/nodus-compute/nodus-gpu/main/install.sh | bash
-nodus-gpu quickstart
+curl -fsSL https://raw.githubusercontent.com/nodus-compute/open-vgpu/main/install.sh | bash
+open-vgpu quickstart
 ```
 
 Run your own workloads locally with zero YAML or JSON boilerplate:
 
 ```sh
 # Serve a local LLM with vLLM or SGLang
-nodus-gpu --allocation-authority standalone serve-model \
+open-vgpu --allocation-authority standalone serve-model \
   --gpu 0 --engine vllm --model-dir /srv/models/qwen3-8b --port 18000
 
 # Run local PyTorch training with persistent /outputs checkpoints
-nodus-gpu --allocation-authority standalone train \
+open-vgpu --allocation-authority standalone train \
   --gpu 0 --image YOUR_IMAGE@sha256:DIGEST \
   --code ./code --script train.py --outputs /srv/checkpoints/run-1
 
 # Split a MIG-capable GPU (A100 / H100 / B200) into hardware partitions
-nodus-gpu --allocation-authority standalone mig split --gpu 0 --profiles 3g.20gb,3g.20gb
+open-vgpu --allocation-authority standalone mig split --gpu 0 --profiles 3g.20gb,3g.20gb
 
 # Burst overflow jobs directly to Nodus Cloud from the same CLI
-nodus-gpu submit --name burst-run --image pytorch/pytorch:latest --gpu a100 -- python3 train.py
+open-vgpu submit --name burst-run --image pytorch/pytorch:latest --gpu a100 -- python3 train.py
 ```
 
-The installer installs both `nodus-gpu` and the backwards-compatible `nodus-dc` alias. Everything runs 100% offline with no Nodus account required.
+The installer links `open-vgpu` alongside the short alias `vgpu` (plus backwards-compatible `nodus-gpu` and `nodus-dc`). Everything runs 100% offline with no Nodus account required.
 
 ---
 
@@ -64,42 +64,42 @@ The installer installs both `nodus-gpu` and the backwards-compatible `nodus-dc` 
 
 | Surface | For | Start |
 | --- | --- | --- |
-| **CLI (`nodus-gpu`)** | Inventory, local PyTorch training, vLLM/SGLang serving, MIG splits, and cloud burst | `nodus-gpu quickstart` |
-| **Local Web Console** | Real-time GPU utilization, memory, allocations, and quick launch at `127.0.0.1:7441` | `nodus-gpu serve` |
+| **CLI (`open-vgpu`)** | Inventory, local PyTorch training, vLLM/SGLang serving, MIG splits, and cloud burst | `open-vgpu quickstart` |
+| **Local Web Console** | Real-time GPU utilization, memory, allocations, and quick launch at `127.0.0.1:7441` | `open-vgpu serve` |
 | **Kubernetes** | Generate digest-pinned vLLM and SGLang Pods and NetworkPolicies | [Kubernetes guide](kubernetes/README.md) |
-| **Nodus Data Center (BYOC)** | Fleet-wide monitoring, fractional vGPUs, and automatic idle capacity monetization | `nodus-gpu share on --token ...` |
+| **Nodus Fabric (BYOC)** | Fleet-wide monitoring, fractional vGPUs, and automatic idle capacity monetization | `open-vgpu share on --token ...` |
 
 ---
 
 ## What it does
 
 - **Zero-dependency GPU host authority.** Runs on Python 3.11+ standard library with durable SQLite generation-fenced leases, crash recovery, and verified GPU cleanup before capacity is released.
-- **One-command local inference.** Launch digest-pinned **vLLM** or **SGLang** servers bound to loopback with read-only model mounts (`nodus-gpu serve-model`).
-- **One-command local training.** Run isolated PyTorch containers with persistent `0700` checkpoint directories and automatic overlap protection (`nodus-gpu train`).
-- **Hardware NVIDIA MIG management.** Split and reset MIG-capable GPUs (`A100`, `H100`, `B200`) safely under exclusive maintenance leases (`nodus-gpu mig split` / `mig reset`).
+- **One-command local inference.** Launch digest-pinned **vLLM** or **SGLang** servers bound to loopback with read-only model mounts (`open-vgpu serve-model`).
+- **One-command local training.** Run isolated PyTorch containers with persistent `0700` checkpoint directories and automatic overlap protection (`open-vgpu train`).
+- **Hardware NVIDIA MIG management.** Split and reset MIG-capable GPUs (`A100`, `H100`, `B200`) safely under exclusive maintenance leases (`open-vgpu mig split` / `mig reset`).
 - **Local browser dashboard.** Token-in-memory read-only web UI with 5-second auto-refresh, live availability projection, and quick-launch command builder.
-- **Seamless Nodus Cloud overflow.** Submit burst jobs directly to Nodus Cloud (`nodus-gpu login` / `nodus-gpu submit`) when your local GPUs are full.
-- **One-command Nodus Pro upgrade.** Connect your idle GPUs to [data-center.nodus-compute.ai](https://data-center.nodus-compute.ai) (`nodus-gpu share on --token nodus_et_...`) to install Nodus Pro and earn on spare capacity while keeping local priority.
+- **Seamless Nodus Cloud overflow.** Submit burst jobs directly to Nodus Cloud (`open-vgpu login` / `open-vgpu submit`) when your local GPUs are full.
+- **One-command Nodus Fabric upgrade.** Connect your idle GPUs to [data-center.nodus-compute.ai](https://data-center.nodus-compute.ai) (`open-vgpu share on --token nodus_et_...`) to install **Nodus Fabric** and earn on spare capacity while keeping local priority.
 
 ---
 
-## Open-source Core vs. Nodus Pro
+## `open-vgpu` vs. Nodus Fabric
 
 <div align="center">
-  <img src="docs/assets/readme/architecture.svg" alt="Open-source nodus-gpu core and Nodus Pro enterprise virtualization architecture" width="840" />
+  <img src="docs/assets/readme/architecture.svg" alt="open-vgpu open-source core and Nodus Fabric enterprise virtualization architecture" width="840" />
 </div>
 
 <br />
 
-| Capability | **nodus-gpu** (Open Source, Apache-2.0) | **Nodus Pro** (Enterprise Extension) |
+| Capability | **`open-vgpu`** (Open Source, Apache-2.0) | **Nodus Fabric** (Enterprise Runtime) |
 | --- | --- | --- |
-| **Cost & account** | Free, 100% offline, no account required | Installed via `nodus-gpu share on --token ...` |
+| **Cost & account** | Free, 100% offline, no account required | Installed via `open-vgpu share on --token ...` |
 | **Local training & inference** | PyTorch training, vLLM & SGLang serving | Full support + auto-tuned FP8 / NVFP4 / AWQ-Marlin / EAGLE-3 profiles |
 | **GPU partitioning** | Whole-GPU & hardware NVIDIA MIG | Software fractional vGPUs on **any** NVIDIA GPU (`A10`, `L40S`, `A6000`, `A100`, `H100`, `B200`, `B300`) with +0.08% overhead and 100% OOM containment |
 | **Compute & tail-latency QoS** | Standard Docker / MIG | Disjoint CUDA Green Contexts (-77% p95 tail latency) + sub-second model wake (0.25 to 0.44 s) |
 | **Idle harvesting & preemption** | Basic local busy/idle visibility | Real-time idle harvesting + sub-second (<0.8 s) owner preemption + full VRAM zeroization |
 | **Bare-metal SSH security** | Trusted host operator (`trusted_host`) | Encrypted Enclaves (X25519 + AEAD, RAM-only keys, 30 ms anti-SSH tamper kill-switch) + Hardware CC |
-| **Demand routing & payouts** | Local + manual cloud burst (`nodus-gpu submit`) | Automatic Nodus demand routing onto idle GPUs + exact microdollar owner payout accruals |
+| **Demand routing & payouts** | Local + manual cloud burst (`open-vgpu submit`) | Automatic Nodus demand routing onto idle GPUs + exact microdollar owner payout accruals |
 
 Read the published systems research and benchmark papers at **[research.nodus-compute.ai](https://research.nodus-compute.ai)**.
 
@@ -116,7 +116,7 @@ Read the published systems research and benchmark papers at **[research.nodus-co
 
 ## Contributing & Security
 
-Report bugs or request features in [GitHub Issues](https://github.com/nodus-compute/nodus-gpu/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for local development instructions and [SECURITY.md](SECURITY.md) for responsible disclosure.
+Report bugs or request features in [GitHub Issues](https://github.com/nodus-compute/open-vgpu/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for local development instructions and [SECURITY.md](SECURITY.md) for responsible disclosure.
 
 ## License
 
