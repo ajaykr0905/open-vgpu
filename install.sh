@@ -1,0 +1,44 @@
+#!/bin/sh
+# One-line installer for Nodus GPU (nodus-gpu / nodus-dc) — Open Source Core.
+# Usage:
+#   curl -fsSL https://raw.githubusercontent.com/nodus-compute/nodus-gpu/main/install.sh | bash
+set -eu
+
+REPO="nodus-compute/nodus-gpu"
+PREFIX="${NODUS_GPU_PREFIX:-/opt/nodus-gpu}"
+STATE_DIR="${NODUS_GPU_STATE_DIR:-/var/lib/nodus-gpu}"
+BIN_DIR="${NODUS_GPU_BIN_DIR:-/usr/local/bin}"
+
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Error: python3 (3.11+) is required." >&2
+  exit 1
+fi
+
+TMPDIR=$(mktemp -d)
+trap 'rm -rf "$TMPDIR"' EXIT INT TERM
+
+echo "Downloading nodus-gpu from github.com/$REPO..."
+curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" -o "$TMPDIR/nodus-gpu.tar.gz"
+tar -xzf "$TMPDIR/nodus-gpu.tar.gz" -C "$TMPDIR"
+SRC_DIR=$(find "$TMPDIR" -maxdepth 1 -type d -name "nodus-*" | head -n 1)
+
+mkdir -p "$TMPDIR/dist"
+python3 -c "import sys; sys.path.insert(0, '$SRC_DIR'); import build_backend; print(build_backend.build_wheel('$TMPDIR/dist'))" >/dev/null
+WHEEL=$(ls -t "$TMPDIR"/dist/*.whl | head -n 1)
+
+SUDO=""
+if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+  SUDO="sudo"
+fi
+
+$SUDO python3 "$SRC_DIR/tools/install.py" install \
+  --wheel "$WHEEL" \
+  --prefix "$PREFIX" \
+  --state-dir "$STATE_DIR"
+
+$SUDO ln -sf "$PREFIX/current/bin/nodus-gpu" "$BIN_DIR/nodus-gpu"
+$SUDO ln -sf "$PREFIX/current/bin/nodus-dc" "$BIN_DIR/nodus-dc"
+
+echo ""
+echo "Installed nodus-gpu -> $BIN_DIR/nodus-gpu (alias: nodus-dc)"
+echo "Run: nodus-gpu quickstart"

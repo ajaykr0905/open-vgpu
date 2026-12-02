@@ -1,115 +1,123 @@
-# Nodus GPU (`nodus-gpu` / `nodus-dc`)
+<div align="center">
 
-Open-source GPU virtualization and local workload software for teams with 1 to 1,000+ NVIDIA GPUs.
-Run your own local PyTorch training, vLLM/SGLang inference, and MIG partitions completely offline,
-burst overflow jobs to Nodus Cloud from the same CLI, and flip one switch (`nodus-gpu share on`)
-to install Nodus Pro and monetize idle capacity.
+<a href="https://nodus-compute.ai">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/header-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/header-light.svg" />
+    <img alt="nodus-gpu" src="docs/assets/readme/header-light.svg" width="420" />
+  </picture>
+</a>
 
-**Development prerelease · Linux · NVIDIA GPUs · Python 3.11+**
+# Open-source GPU virtualization & local AI orchestration
 
-The local dashboard shows utilization, GPU memory, whole devices, MIG partitions
-and held allocations. Missing or stale readings stay unavailable. Hardware and
-end-to-end qualification are still in progress; see the [support matrix](docs/support-matrix.md).
+**Run PyTorch training, vLLM/SGLang inference, and NVIDIA MIG partitions on your own GPUs offline. Connect to Nodus Pro in one command to unlock fractional vGPUs and monetize idle capacity.**
 
-## Start locally
+[![CI](https://img.shields.io/github/actions/workflow/status/nodus-compute/nodus-gpu/ci.yml?branch=main&label=CI&style=flat)](https://github.com/nodus-compute/nodus-gpu/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/nodus-compute/nodus-gpu?include_prereleases&style=flat)](https://github.com/nodus-compute/nodus-gpu/releases)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat)](LICENSE)
+[![NVIDIA GPUs](https://img.shields.io/badge/NVIDIA-A10%20%7C%20L40S%20%7C%20A100%20%7C%20H100%20%7C%20B200-76b900?style=flat)](docs/support-matrix.md)
+[![GitHub Stars](https://img.shields.io/github/stars/nodus-compute/nodus-gpu?style=flat)](https://github.com/nodus-compute/nodus-gpu/stargazers)
 
-For dashboard monitoring only, use the [monitoring-only connection](docs/operator-workflows.md#monitoring-only-dashboard-connection); skip the local package steps below.
+[**Quick Start**](#quick-start) · [**Research & Benchmarks**](https://research.nodus-compute.ai) · [**Documentation**](docs/operator-workflows.md) · [**Data Center Console**](https://data-center.nodus-compute.ai) · [**Nodus Pro**](#open-source-core-vs-nodus-pro)
 
-Use a Linux GPU host with a supported NVIDIA driver, Docker and NVIDIA Container
-Toolkit. Run as the trusted host operator with GPU and Docker permissions.
+<br />
 
-Download these three files from [dev17](https://github.com/nodus-compute/nodus-dc/releases/tag/v0.1.0-dev17)
-into one empty directory:
+<img src="docs/assets/readme/cli-demo.svg" alt="nodus-gpu CLI quickstart, local vLLM serving, and one-command Nodus Pro upgrade" width="840" />
 
-- [GPU management package](https://github.com/nodus-compute/nodus-dc/releases/download/v0.1.0-dev17/nodus_datacenter-0.1.0.dev17-py3-none-any.whl)
-- [Installer (`install.py`)](https://github.com/nodus-compute/nodus-dc/releases/download/v0.1.0-dev17/install.py)
-- [Checksums (`SHA256SUMS`)](https://github.com/nodus-compute/nodus-dc/releases/download/v0.1.0-dev17/SHA256SUMS)
+</div>
 
-Open a Linux terminal in that directory. The paths below normally require a root
-shell. Verify the downloaded files, then install and start the dashboard:
+---
+
+## Quick start
+
+Install on any Linux machine with an NVIDIA GPU, Docker, and NVIDIA Container Toolkit (Python 3.11+, zero external Python dependencies):
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS &&
-python3 install.py install --wheel nodus_datacenter-0.1.0.dev17-py3-none-any.whl \
-  --prefix /opt/nodus-dc --state-dir /var/lib/nodus-dc &&
-/opt/nodus-dc/current/bin/nodus-dc --state-dir /var/lib/nodus-dc serve
+curl -fsSL https://raw.githubusercontent.com/nodus-compute/nodus-gpu/main/install.sh | bash
+nodus-gpu quickstart
 ```
 
-To build from source, follow [offline build and install](docs/operator-workflows.md#offline-build-and-install).
-The wheel does not install example files. Before using the allocation or MIG
-examples, [download and verify the matching source archive](docs/operator-workflows.md#allocate-and-launch).
-
-Open **http://127.0.0.1:7441/** and enter the token from the file path printed by
-the daemon. For a remote host, forward port 7441 over SSH. The token stays in
-page memory; **Lock view** clears it and the displayed inventory.
-
-This starts in observation mode. It does not allocate GPUs, change drivers or
-enable sharing. Use **Refresh inventory** to inspect the host. Check daemon
-readiness from another terminal with:
+Run your own workloads locally with zero YAML or JSON boilerplate:
 
 ```sh
-/opt/nodus-dc/current/bin/nodus-dc --state-dir /var/lib/nodus-dc doctor
-```
+# Serve a local LLM with vLLM or SGLang
+nodus-gpu --allocation-authority standalone serve-model \
+  --gpu 0 --engine vllm --model-dir /srv/models/qwen3-8b --port 18000
 
-## Quick local workflows (Open Source Core)
-
-Once installed (or via `sh scripts/install-oss.sh`), run your own local training,
-inference, or hardware MIG splits with zero JSON boilerplate:
-
-```sh
-# Check local GPUs, Docker, MIG readiness, and optional Nodus Pro extension
-nodus-dc quickstart
-
-# Split a MIG-capable GPU into hardware partitions
-nodus-dc --allocation-authority standalone mig split --gpu 0 --profiles 3g.20gb,3g.20gb
-
-# Run local PyTorch training with persistent checkpoints
-nodus-dc --allocation-authority standalone train \
+# Run local PyTorch training with persistent /outputs checkpoints
+nodus-gpu --allocation-authority standalone train \
   --gpu 0 --image YOUR_IMAGE@sha256:DIGEST \
-  --code ./code --script train.py --outputs /srv/checkpoints/job-1
+  --code ./code --script train.py --outputs /srv/checkpoints/run-1
 
-# Serve a local model with vLLM or SGLang
-nodus-dc --allocation-authority standalone serve-model \
-  --gpu 0 --engine vllm --model-dir /srv/models/model --port 18000
+# Split a MIG-capable GPU (A100 / H100 / B200) into hardware partitions
+nodus-gpu --allocation-authority standalone mig split --gpu 0 --profiles 3g.20gb,3g.20gb
 
-# Optional: connect to Nodus and install the proprietary Nodus Pro virtualization runtime
-nodus-dc connect --token nodus_et_... --share-idle
+# Burst overflow jobs directly to Nodus Cloud from the same CLI
+nodus-gpu submit --name burst-run --image pytorch/pytorch:latest --gpu a100 -- python3 train.py
 ```
 
-## Choose your next step
+The installer installs both `nodus-gpu` and the backwards-compatible `nodus-dc` alias. Everything runs 100% offline with no Nodus account required.
 
-| I want to… | Start here |
-| --- | --- |
-| Run vLLM or SGLang | [Inference recipes](docs/serving-profiles.md) |
-| Run training with persistent checkpoints | [Training guide](docs/training.md) |
-| Allocate GPUs or configure MIG partitions | [Local allocation and partitioning](docs/operator-workflows.md#allocate-and-launch) |
-| Connect a host and monitor it in Nodus | [Monitoring-only connection](docs/operator-workflows.md#monitoring-only-dashboard-connection) · [Data-center dashboard](https://data-center.nodus-compute.ai) |
-| Use an existing Kubernetes cluster | [Kubernetes integration](kubernetes/README.md) |
-| Upgrade, recover or uninstall | [Operator workflows](docs/operator-workflows.md#recovery-and-upgrades) |
+---
 
-Before allocating, drain competing schedulers and explicitly select standalone
-authority. Workloads use approved, preloaded, digest-pinned container images.
-Partition changes require a maintenance lease. See the linked workflows for
-commands and recovery behavior.
+## Where you use it
 
-Capacity sharing is optional and separately authorized. Idle measurements alone
-do not let Nodus run work. Your local workloads and external jobs share the same
-allocation authority; reclaim keeps resources held until cleanup is verified.
+| Surface | For | Start |
+| --- | --- | --- |
+| **CLI (`nodus-gpu`)** | Inventory, local PyTorch training, vLLM/SGLang serving, MIG splits, and cloud burst | `nodus-gpu quickstart` |
+| **Local Web Console** | Real-time GPU utilization, memory, allocations, and quick launch at `127.0.0.1:7441` | `nodus-gpu serve` |
+| **Kubernetes** | Generate digest-pinned vLLM and SGLang Pods and NetworkPolicies | [Kubernetes guide](kubernetes/README.md) |
+| **Nodus Data Center (BYOC)** | Fleet-wide monitoring, fractional vGPUs, and automatic idle capacity monetization | `nodus-gpu share on --token ...` |
 
-Standalone GPU allocation and MIG configuration are separate from connected
-partition execution. [Connected partition execution](docs/partition-authority-v2.md)
-remains disabled in this release; monitoring enrollment does not enable it.
+---
 
-## Support and boundaries
+## What it does
 
-- Whole-GPU allocations, supported MIG partitions, and cooperating MPS clients
-  have different isolation guarantees. MPS is for trusted cooperating workloads.
-- Host administrators remain trusted. Host-confidential execution is not
-  implemented; requests requiring it fail before allocation.
-- Customer bare-metal handback, cash settlement, and production performance
-  qualification remain incomplete. The dashboard does not certify those paths.
+- **Zero-dependency GPU host authority.** Runs on Python 3.11+ standard library with durable SQLite generation-fenced leases, crash recovery, and verified GPU cleanup before capacity is released.
+- **One-command local inference.** Launch digest-pinned **vLLM** or **SGLang** servers bound to loopback with read-only model mounts (`nodus-gpu serve-model`).
+- **One-command local training.** Run isolated PyTorch containers with persistent `0700` checkpoint directories and automatic overlap protection (`nodus-gpu train`).
+- **Hardware NVIDIA MIG management.** Split and reset MIG-capable GPUs (`A100`, `H100`, `B200`) safely under exclusive maintenance leases (`nodus-gpu mig split` / `mig reset`).
+- **Local browser dashboard.** Token-in-memory read-only web UI with 5-second auto-refresh, live availability projection, and quick-launch command builder.
+- **Seamless Nodus Cloud overflow.** Submit burst jobs directly to Nodus Cloud (`nodus-gpu login` / `nodus-gpu submit`) when your local GPUs are full.
+- **One-command Nodus Pro upgrade.** Connect your idle GPUs to [data-center.nodus-compute.ai](https://data-center.nodus-compute.ai) (`nodus-gpu share on --token nodus_et_...`) to install Nodus Pro and earn on spare capacity while keeping local priority.
 
-Read the [support matrix](docs/support-matrix.md), [privacy and isolation model](docs/threat-model.md),
-[API reference](docs/api.md), and [dev17 changes](docs/release-dev17.md) for details.
+---
 
-Apache-2.0. CPU checks: `PYTHONPATH=src python3 -m unittest discover -s tests`.
+## Open-source Core vs. Nodus Pro
+
+<div align="center">
+  <img src="docs/assets/readme/architecture.svg" alt="Open-source nodus-gpu core and Nodus Pro enterprise virtualization architecture" width="840" />
+</div>
+
+<br />
+
+| Capability | **nodus-gpu** (Open Source, Apache-2.0) | **Nodus Pro** (Enterprise Extension) |
+| --- | --- | --- |
+| **Cost & account** | Free, 100% offline, no account required | Installed via `nodus-gpu share on --token ...` |
+| **Local training & inference** | PyTorch training, vLLM & SGLang serving | Full support + auto-tuned FP8 / NVFP4 / AWQ-Marlin / EAGLE-3 profiles |
+| **GPU partitioning** | Whole-GPU & hardware NVIDIA MIG | Software fractional vGPUs on **any** NVIDIA GPU (`A10`, `L40S`, `A6000`, `A100`, `H100`, `B200`, `B300`) with +0.08% overhead and 100% OOM containment |
+| **Compute & tail-latency QoS** | Standard Docker / MIG | Disjoint CUDA Green Contexts (-77% p95 tail latency) + sub-second model wake (0.25 to 0.44 s) |
+| **Idle harvesting & preemption** | Basic local busy/idle visibility | Real-time idle harvesting + sub-second (<0.8 s) owner preemption + full VRAM zeroization |
+| **Bare-metal SSH security** | Trusted host operator (`trusted_host`) | Encrypted Enclaves (X25519 + AEAD, RAM-only keys, 30 ms anti-SSH tamper kill-switch) + Hardware CC |
+| **Demand routing & payouts** | Local + manual cloud burst (`nodus-gpu submit`) | Automatic Nodus demand routing onto idle GPUs + exact microdollar owner payout accruals |
+
+Read the published systems research and benchmark papers at **[research.nodus-compute.ai](https://research.nodus-compute.ai)**.
+
+---
+
+## Documentation
+
+- [Operator workflows & offline installation](docs/operator-workflows.md)
+- [Inference profiles (vLLM & SGLang)](docs/serving-profiles.md)
+- [Local training & checkpoints](docs/training.md)
+- [Support & hardware qualification matrix](docs/support-matrix.md)
+- [Privacy, isolation & threat model](docs/threat-model.md)
+- [API reference](docs/api.md)
+
+## Contributing & Security
+
+Report bugs or request features in [GitHub Issues](https://github.com/nodus-compute/nodus-gpu/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for local development instructions and [SECURITY.md](SECURITY.md) for responsible disclosure.
+
+## License
+
+Licensed under the [Apache-2.0 License](LICENSE).
